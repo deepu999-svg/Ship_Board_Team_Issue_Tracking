@@ -102,6 +102,7 @@ class TrackerApiTests(APITestCase):
             f"/api/tickets/{backlog_tail.pk}/",
             {"status": "code_review"},
         )
+        #1
         self.assertEqual(response.status_code, 200, response.data)
         self.assertEqual(response.data["order"], 2)
         self.assertTrue(
