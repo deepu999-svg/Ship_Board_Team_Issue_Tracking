@@ -136,6 +136,19 @@ Railway.
    then build with `npm run build`.
 5. Redeploy the backend after the Vercel domain is known so CORS allows it.
 
+## Deploy the backend with Render
+
+The repository includes `render.yaml` for a Render Blueprint with:
+
+- a Django Docker web service;
+- a managed PostgreSQL database;
+- migration and demo-seed startup tasks;
+- HTTPS and CORS configuration for the Vercel frontend.
+
+From the Render Dashboard, select **New > Blueprint**, connect this GitHub
+repository, and approve `render.yaml`. Set `DEMO_PASSWORD` when Render requests
+it. The backend URL should be `https://shipboard-api.onrender.com`.
+
 <img width="1325" height="716" alt="Screenshot 2026-12-15 at 22-17-07 Shipboard · Team issue tracker" src="https://github.com/user-attachments/assets/7b93b4a1-3410-47e1-a2a5-683a63bad878" />
 <img width="1325" height="716" alt="Screenshot 2026-12-15 at 22-19-07 Shipboard · Team issue tracker" src="https://github.com/user-attachments/assets/f7cd9688-2cd3-4fef-8ba0-0df58c47dcb3" />
 <img width="1325" height="635" alt="Screenshot 2026-12-15 at 22-17-38 Shipboard · Team issue tracker" src="https://github.com/user-attachments/assets/d5199ad1-25fb-4aab-ad53-a5558e130423" />
