@@ -42,7 +42,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -82,6 +82,71 @@ function Avatar({ user, size = "" }) {
     <span className={`avatar ${size}`} title={user?.display_name || user?.username || "Unassigned"}>
       {initials(user)}
     </span>
+  );
+}
+
+function ProfileMenu({ user, role, compact = false, onSignOut }) {
+  const [open, setOpen] = useState(false);
+  const menuId = `profile-menu-${compact ? "header" : "sidebar"}`;
+  const containerRef = useRef(null);
+  const triggerRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    function handlePointerDown(event) {
+      if (!containerRef.current?.contains(event.target)) setOpen(false);
+    }
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    }
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
+
+  return (
+    <div
+      className={`profile-menu ${compact ? "profile-menu-compact" : "profile-menu-sidebar"}`}
+      ref={containerRef}
+    >
+      <button
+        className={compact ? "profile-mini" : "profile-button"}
+        onClick={() => setOpen((current) => !current)}
+        aria-label={compact ? "Open profile menu" : undefined}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-controls={menuId}
+        ref={triggerRef}
+      >
+        <Avatar user={user} />
+        {!compact && (
+          <>
+            <span>{user?.display_name || user?.username}<small>Signed in · {role}</small></span>
+            <ChevronDown size={15} />
+          </>
+        )}
+      </button>
+      {open && (
+        <section className="profile-popover" id={menuId} role="dialog" aria-label="Profile options">
+          <div className="profile-popover-account">
+            <strong>{user?.display_name || user?.username}</strong>
+            <span>@{user?.username}</span>
+            {user?.email && <span>{user.email}</span>}
+            <small>{role}</small>
+          </div>
+          <button className="profile-sign-out" onClick={onSignOut}>
+            <LogOut size={15} />
+            Sign out
+          </button>
+        </section>
+      )}
+    </div>
   );
 }
 
@@ -626,7 +691,7 @@ function App() {
         </nav>
         <div className="sidebar-bottom">
           <div className="sidebar-tip"><span><Sparkles size={14} />A small tip</span><p>Clear titles make the best handoffs. Name the outcome, not just the task.</p></div>
-          <button className="profile-button" onClick={signOut}><Avatar user={user} /><span>{user?.display_name || user?.username}<small>Signed in · {role}</small></span><LogOut size={15} /></button>
+          <ProfileMenu user={user} role={role} onSignOut={signOut} />
         </div>
       </aside>
       <main className="main-area">
@@ -635,7 +700,7 @@ function App() {
           <div className="topbar-right">
             <button className="team-stack" onClick={() => project && setModal({ type: "team" })} aria-label="Manage project members">{members.slice(0, 4).map(({ user: member }) => <Avatar key={member.id} user={member} />)}<span className="team-more"><UsersRound size={14} /></span></button>
             {role === "admin" && <button className="button button-outline" onClick={() => setModal({ type: "team" })}><UsersRound size={15} />Invite</button>}
-            <button className="profile-mini" onClick={signOut}><Avatar user={user} /></button>
+            <ProfileMenu user={user} role={role} compact onSignOut={signOut} />
           </div>
         </header>
         {!project ? (
