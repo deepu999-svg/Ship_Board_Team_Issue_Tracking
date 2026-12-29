@@ -183,7 +183,9 @@ Marketplace terms before it can provision the database.
 
 #### Frontend project
 
-In the Vercel frontend project (Root Directory `client`), set:
+In the `shipboard-eta` Vercel frontend project, keep **Root Directory** set to
+`client`; Git-triggered builds need this so Vercel installs the dependencies
+from `client/package.json`. Set these variables there:
 
 - `VITE_API_URL=https://shipboard-api.vercel.app/api`
 - `VITE_DEMO_PASSWORD` to the same value as the API's `DEMO_PASSWORD`, if set.
