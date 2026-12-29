@@ -120,8 +120,11 @@ The React frontend and Django API run as separate Vercel projects. PostgreSQL
 is provisioned through Vercel's Neon Marketplace integration; the app uses the
 standard `DATABASE_URL`, so no Neon-specific code is required.
 Vercel requires you to review and accept Neon's Marketplace terms before it can
-provision the database. The API and frontend are deployed, but app data and
-authentication require that database to be connected and migrated.
+provision the database. The steps below cover initial database setup and
+migration.
+
+- Frontend: [shipboard-eta.vercel.app](https://shipboard-eta.vercel.app/)
+- API: [shipboard-api.vercel.app](https://shipboard-api.vercel.app/api/)
 
 ### Django API project
 
