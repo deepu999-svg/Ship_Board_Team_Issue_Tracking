@@ -119,6 +119,9 @@ included Compose setup is for local development.
 The React frontend and Django API run as separate Vercel projects. PostgreSQL
 is provisioned through Vercel's Neon Marketplace integration; the app uses the
 standard `DATABASE_URL`, so no Neon-specific code is required.
+Vercel requires you to review and accept Neon's Marketplace terms before it can
+provision the database. The API and frontend are deployed, but app data and
+authentication require that database to be connected and migrated.
 
 ### Django API project
 
