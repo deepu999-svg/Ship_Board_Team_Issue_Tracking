@@ -114,40 +114,62 @@ For production, set a unique `DJANGO_SECRET_KEY`, set `DJANGO_DEBUG=false`, use 
 managed PostgreSQL database, and serve the frontend/API behind HTTPS. The
 included Compose setup is for local development.
 
-## Deploy with Vercel and Railway
+## Deploy frontend, API, and database with Vercel
 
-The frontend is deployed to Vercel and the Django API/PostgreSQL database to
-Railway.
+The React frontend and Django API run as separate Vercel projects. PostgreSQL
+is provisioned through Vercel's Neon Marketplace integration; the app uses the
+standard `DATABASE_URL`, so no Neon-specific code is required.
 
-1. Create a Railway project from this GitHub repository. Railway will use
-   `railway.toml` and `backend/Dockerfile`.
-2. Add a PostgreSQL plugin to the Railway project. Copy its `DATABASE_URL`
-   into the backend service variables.
-3. Set the backend variables:
-   `DJANGO_SECRET_KEY=<long random secret>`,
-   `DJANGO_DEBUG=false`,
-   `DJANGO_ALLOWED_HOSTS=<your-railway-domain>`,
-   `CORS_ALLOWED_ORIGINS=https://<your-vercel-domain>`,
-   `CSRF_TRUSTED_ORIGINS=https://<your-vercel-domain>,https://<your-railway-domain>`,
-   and optionally `DEMO_PASSWORD=<new password>`.
-4. Import the `client` directory as a Vercel project. Set
-   `VITE_API_URL=https://<your-railway-domain>/api` and
-   `VITE_DEMO_PASSWORD=<same demo password>` in Vercel environment variables,
-   then build with `npm run build`.
-5. Redeploy the backend after the Vercel domain is known so CORS allows it.
+### Django API project
 
-## Deploy the backend with Render
+1. In Vercel, create a project from this GitHub repository and set its **Root
+   Directory** to `backend`. Use the Django/Python framework preset.
+2. From the API project, install the **Neon** Marketplace integration and
+   create a database on the free plan. Connect it to the API project's
+   Production environment so it supplies `DATABASE_URL`.
+3. Set these API project environment variables:
+   - `DJANGO_SECRET_KEY`: a long, unique random value.
+   - `DJANGO_DEBUG`: `false`.
+   - `DJANGO_ALLOWED_HOSTS`: `shipboard-api.vercel.app,.vercel.app`.
+   - `CORS_ALLOWED_ORIGINS`: `https://shipboard-eta.vercel.app`.
+   - `CSRF_TRUSTED_ORIGINS`: `https://shipboard-eta.vercel.app`.
+   - `DEMO_PASSWORD`: optional; defaults to `DemoPass123!`.
+4. Assign the API project's production domain `shipboard-api.vercel.app`.
+   If Vercel assigns a different domain, use that domain in both the API host
+   and frontend API URL settings below.
+5. Link `backend/` to the API Vercel project and pull its Production variables:
 
-The repository includes `render.yaml` for a Render Blueprint with:
+   ```bash
+   cd backend
+   npx vercel link
+   npx vercel env pull .env.production.local --environment production
+   ```
 
-- a Django Docker web service;
-- a managed PostgreSQL database;
-- migration and demo-seed startup tasks;
-- HTTPS and CORS configuration for the Vercel frontend.
+   Then apply migrations and seed the demo workspace against the managed
+   database:
 
-From the Render Dashboard, select **New > Blueprint**, connect this GitHub
-repository, and approve `render.yaml`. Set `DEMO_PASSWORD` when Render requests
-it. The backend URL should be `https://shipboard-api.onrender.com`.
+   ```bash
+   set -a
+   . ./.env.production.local
+   set +a
+   python manage.py migrate
+   python manage.py seed_demo
+   ```
+
+   Keep `.env.production.local` private; never commit it.
+
+### Connect the frontend
+
+In the existing `ship_board` Vercel project (Root Directory `client`), set:
+
+- `VITE_API_URL=https://shipboard-api.vercel.app/api`
+- `VITE_DEMO_PASSWORD` to the same value as the API's `DEMO_PASSWORD`, if set.
+
+Redeploy the frontend after setting these variables. Subsequent Django code
+changes deploy from the `backend/` root; frontend changes deploy from `client/`.
+
+Vercel Functions are serverless, so SQLite and local files are not durable
+production storage. Use the connected PostgreSQL database for app data.
 
 <img width="1325" height="716" alt="Screenshot 2026-12-15 at 22-17-07 Shipboard · Team issue tracker" src="https://github.com/user-attachments/assets/7b93b4a1-3410-47e1-a2a5-683a63bad878" />
 <img width="1325" height="716" alt="Screenshot 2026-12-15 at 22-19-07 Shipboard · Team issue tracker" src="https://github.com/user-attachments/assets/f7cd9688-2cd3-4fef-8ba0-0df58c47dcb3" />

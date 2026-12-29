@@ -16,8 +16,8 @@ ALLOWED_HOSTS = [
     ).split(",")
     if host.strip()
 ]
-if os.getenv("RENDER_EXTERNAL_HOSTNAME"):
-    ALLOWED_HOSTS.append(os.getenv("RENDER_EXTERNAL_HOSTNAME"))
+if os.getenv("VERCEL_URL"):
+    ALLOWED_HOSTS.append(os.getenv("VERCEL_URL"))
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -67,7 +67,7 @@ ASGI_APPLICATION = "config.asgi.application"
 DATABASES = {
     "default": dj_database_url.config(
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
-        conn_max_age=600,
+        conn_max_age=0 if os.getenv("VERCEL") else 600,
     )
 }
 
